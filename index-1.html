@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3977电竞俱乐部 · 国际服手游护航与陪玩点单系统</title>
+  <style>
+    :root {
+      --bg-main: #0c0d10;
+      --bg-card: #15171c;
+      --bg-sidebar: #111317;
+      --bg-elevated: #1e2128;
+      --gold: #f5b942;
+      --gold-dark: #c99124;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #262a33;
+      --danger: #ef4444;
+      --success: #10b981;
+      --info: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 顶部小程序导航栏 */
+    header {
+      background: linear-gradient(180deg, #16181f 0%, #0f1014 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-info p {
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .sync-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+    /* 公告跑马灯 */
+    .notice-bar {
+      background: rgba(245, 185, 66, 0.08);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
+      padding: 6px 12px;
+      font-size: 11px;
+      color: #fcd34d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* 顶部身份切换胶囊 */
+    .role-tabs {
+      display: flex;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .role-tab.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: rgba(245, 185, 66, 0.45);
+    }
+
+    /* 主容器 */
+    .main-view {
+      flex: 1;
+      display: none;
+      overflow: hidden;
+      position: relative;
+    }
+    .main-view.active {
+      display: flex;
+    }
+
+    /* 小程序经典左右分栏点单界面 */
+    .cat-sidebar {
+      width: 92px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding-bottom: 85px;
+      flex-shrink: 0;
+    }
+
+    .cat-item {
+      padding: 15px 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      line-height: 1.35;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .cat-item.active {
+      background: var(--bg-main);
+      color: var(--gold);
+      font-weight: 700;
+      border-left-color: var(--gold);
+    }
+
+    .cat-badge {
+      display: block;
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .cat-item.active .cat-badge { color: rgba(245, 185, 66, 0.8); }
+
+    .menu-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 95px 12px;
+    }
+
+    .section-header {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 14px;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .section-header p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .service-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .service-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      white-space: nowrap;
+      border: 1px solid rgba(245, 185, 66, 0.3);
+    }
+
+    .service-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .service-bottom {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .service-price {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .service-price span {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #f5b942 0%, #d99b26 100%);
+      color: #111;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add:active { transform: scale(0.96); }
+
+    /* 底部悬浮购物车条 */
+    .cart-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      height: 52px;
+      background: #1b1e26;
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 0 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      z-index: 30;
+    }
+
+    .cart-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .cart-icon-wrap {
+      position: relative;
+      font-size: 20px;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -5px;
+      right: -8px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .cart-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, #f5b942 0%, #d99b26 100%);
+      color: #111;
+      border: none;
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 滚动列表页面（订单 / 抢单 / 管理） */
+    .scroll-page {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 40px 14px;
+      width: 100%;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .st-pending { background: rgba(245, 185, 66, 0.15); color: var(--gold); }
+    .st-open { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .st-taken { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .st-done { background: rgba(156, 163, 175, 0.18); color: #d1d5db; }
+
+    .order-items-txt {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .order-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .order-actions {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-green { background: var(--success); color: #fff; }
+    .btn-blue { background: var(--info); color: #fff; }
+    .btn-red { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+
+    /* 弹窗样式 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-mask.show { display: flex; }
+
+    .modal-sheet {
+      background: #16181f;
+      border-top: 1px solid var(--gold);
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px 16px 28px 16px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .close-btn {
+      background: var(--bg-elevated);
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .addon-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .pay-box {
+      background: rgba(245, 185, 66, 0.08);
+      border: 1px dashed rgba(245, 185, 66, 0.45);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .empty-tip {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部栏 -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">3977</div>
+      <div class="brand-info">
+        <h1>3977电竞俱乐部</h1>
+        <p>一起战斗 · 一起更强</p>
+      </div>
+    </div>
+    <div class="sync-badge" onclick="openCloudModal()">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">本地模式 · 点此接实时同步</span>
+    </div>
+  </header>
+
+  <!-- 规则提示栏 -->
+  <div class="notice-bar">
+    <span>📢 机密失败加保底30w｜绝密失败加保底60w｜纯娱乐单请勿压力陪玩</span>
+  </div>
+
+  <!-- 身份切换 -->
+  <div class="role-tabs">
+    <button class="role-tab active" onclick="switchRole('boss', this)">🛒 老板点单</button>
+    <button class="role-tab" onclick="switchRole('orders', this)">📋 我的订单</button>
+    <button class="role-tab" onclick="switchRole('runner', this)">⚡ 打手抢单</button>
+    <button class="role-tab" onclick="switchRole('admin', this)">🛡️ 管理后台</button>
+  </div>
+
+  <!-- 视图 1：老板点单（小程序左右分栏） -->
+  <div id="view-boss" class="main-view active">
+    <div class="cat-sidebar" id="catSidebar"></div>
+    <div class="menu-list" id="menuList"></div>
+
+    <!-- 底部悬浮购物车 -->
+    <div class="cart-bar">
+      <div class="cart-info" onclick="openCheckoutModal()">
+        <div class="cart-icon-wrap">
+          🛒
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        <div>
+          <div class="cart-total" id="cartTotal">RM 0.00</div>
+          <div style="font-size:10px;color:#9ca3af;">点击查看明细与加价项</div>
+        </div>
+      </div>
+      <button class="btn-checkout" onclick="openCheckoutModal()">去结算下单</button>
+    </div>
+  </div>
+
+  <!-- 视图 2：我的订单（老板查看进度） -->
+  <div id="view-orders" class="main-view">
+    <div class="scroll-page">
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📋 俱乐部实时订单大厅</span>
+          <button class="btn-sm btn-outline" onclick="renderAllOrders()">刷新</button>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-muted);">提交付款后，管理员审核通过即刻派发至打手抢单大厅，进度实时更新。</p>
+      </div>
+      <div id="bossOrderList"></div>
+    </div>
+  </div>
+
+  <!-- 视图 3：打手抢单大厅 -->
+  <div id="view-runner" class="main-view">
+    <div class="scroll-page">
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>⚡ 打手接单中心</span>
+          <span style="font-size:11px;color:var(--success);" id="runnerRateLabel">打手分成: 80%</span>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <input type="text" id="runnerNameInput" class="form-control" placeholder="输入你的打手昵称/ID（抢单前请先填写）" onchange="saveRunnerName()" />
+        </div>
+      </div>
+      <div id="runnerOrderList"></div>
+    </div>
+  </div>
+
+  <!-- 视图 4：管理后台（密码：3977club） -->
+  <div id="view-admin" class="main-view">
+    <div class="scroll-page" id="adminLockBox">
+      <div class="panel-box" style="margin-top:30px;text-align:center;">
+        <h3 style="color:var(--gold);margin-bottom:8px;">🛡️ 3977 管理员验证</h3>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">请输入管理员密码解锁收款审核与系统设置</p>
+        <input type="password" id="adminPwdInput" class="form-control" placeholder="请输入管理密码" style="margin-bottom:12px;text-align:center;" />
+        <button class="btn-checkout" style="width:100%;" onclick="verifyAdmin()">解锁后台</button>
+      </div>
+    </div>
+
+    <div class="scroll-page" id="adminPanelBox" style="display:none;">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statTotalOrders">0</div>
+          <div class="stat-lbl">总订单数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statRevenue">RM 0</div>
+          <div class="stat-lbl">已收款总额</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statClubProfit">RM 0</div>
+          <div class="stat-lbl">俱乐部抽成</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>⚙️ 俱乐部收款与抽成配置</span>
+          <button class="btn-sm btn-gold" onclick="saveAdminSettings()">保存配置</button>
+        </div>
+        <div class="form-group">
+          <label>打手接单分成比例（%）（例如 80 代表打手拿 80%，俱乐部抽成 20%）</label>
+          <input type="number" id="cfgRunnerRate" class="form-control" min="1" max="100" value="80" />
+        </div>
+        <div class="form-group">
+          <label>TNG / DuitNow 收款人名称与账号提示</label>
+          <input type="text" id="cfgPayName" class="form-control" value="3977 ESPORTS CLUB (TNG / DuitNow)" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>收款二维码图片链接（可选，留空则显示转账文字提示）</label>
+          <input type="text" id="cfgQrUrl" class="form-control" placeholder="粘贴你的 TNG / DuitNow 二维码图片网址" />
+        </div>
+      </div>
+
+      <div class="panel-title" style="padding:0 4px;">
+        <span>🧾 全部订单审核与派单管理</span>
+        <button class="btn-sm btn-red" onclick="clearDemoOrders()">清空本地测试单</button>
+      </div>
+      <div id="adminOrderList"></div>
+    </div>
+  </div>
+
+  <!-- 结算下单弹窗 -->
+  <div class="modal-mask" id="checkoutModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>🛒 确认订单与 TNG / DuitNow 付款</h3>
+        <button class="close-btn" onclick="closeModal('checkoutModal')">×</button>
+      </div>
+
+      <div id="cartItemsContainer" style="margin-bottom:12px;"></div>
+
+      <div class="form-group">
+        <label>可选加价服务（可多选）</label>
+        <div class="addon-chips" id="addonChips">
+          <div class="chip" data-name="包卡服务 (+RM10)" data-price="10" onclick="toggleAddon(this)">包卡服务 +RM10</div>
+          <div class="chip" data-name="甜蜜单 (+RM10)" data-price="10" onclick="toggleAddon(this)">甜蜜单 +RM10</div>
+          <div class="chip" data-name="1陪二 (+RM2)" data-price="2" onclick="toggleAddon(this)">1陪二 +RM2</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>老板游戏 ID / 昵称（必填）</label>
+        <input type="text" id="bossGameId" class="form-control" placeholder="例如：3977老板#1234" />
+      </div>
+
+      <div class="form-group">
+        <label>联系方式（微信 / WhatsApp，方便打手拉队）</label>
+        <input type="text" id="bossContact" class="form-control" placeholder="输入微信号或手机号" />
+      </div>
+
+      <div class="form-group">
+        <label>备注要求（如指定地图、时间等）</label>
+        <input type="text" id="bossNote" class="form-control" placeholder="选填：如绝密巴克什、晚8点开打" />
+      </div>
+
+      <div class="pay-box">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">💳 请使用 Touch 'n Go / DuitNow 扫码或转账</div>
+        <div>收款账户：<strong id="displayPayName">3977 ESPORTS CLUB (TNG / DuitNow)</strong></div>
+        <div>应付总额：<strong style="font-size:15px;color:var(--gold);" id="modalFinalTotal">RM 0.00</strong></div>
+        <div id="qrPreviewBox" style="margin-top:8px;text-align:center;display:none;">
+          <img id="qrPreviewImg" src="" alt="收款码" style="max-width:160px;border-radius:8px;border:1px solid var(--gold);" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>付款参考号后4位 / 转账人姓名（必填，用于核对收款）</label>
+        <input type="text" id="payRefInput" class="form-control" placeholder="例如：已转TNG，尾号8821 / 名字" />
+      </div>
+
+      <button class="btn-checkout" style="width:100%;height:44px;font-size:14px;" onclick="submitOrder()">我已付款 · 提交订单</button>
+    </div>
+  </div>
+
+  <!-- 云端实时同步配置弹窗（Firebase Realtime REST / Firestore 轻量直连） -->
+  <div class="modal-mask" id="cloudModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>☁️ 开启全网多人实时同步（免费）</h3>
+        <button class="close-btn" onclick="closeModal('cloudModal')">×</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:12px;">
+        填入 <strong>Firebase Realtime Database</strong> 网址（例如 <code style="color:var(--gold);">https://你的项目-default-rtdb.firebaseio.com</code>），即可实现老板手机下单、打手手机秒级刷新抢单、管理后台实时审核！
+      </p>
+      <div class="form-group">
+        <label>Firebase Realtime Database URL（留空则为单机演示模式）</label>
+        <input type="text" id="firebaseUrlInput" class="form-control" placeholder="https://xxx-default-rtdb.firebaseio.com" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-checkout" style="flex:1;" onclick="saveCloudConfig()">保存并连接实时同步</button>
+        <button class="btn-sm btn-outline" onclick="closeModal('cloudModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 3977 电竞俱乐部完整价目表（已从4张海报完整提取） ====================
+    const MENU_DATA = [
+      {
+        id: 'escort',
+        name: '护航单',
+        subtitle: '专业护航 · 机密失败加保底30w / 绝密失败加保底60w',
+        items: [
+          { id: 'e1', name: '体验单（保底700万）', price: 25, unit: '单', tag: '限购', desc: '保底700万，每个账号一个星期只能点两单。' },
+          { id: 'e2', name: '正常单 · 400万保底', price: 15, unit: '单', tag: '常规', desc: '稳定高效护航，纯绿手搓保底400万。' },
+          { id: 'e3', name: '正常单 · 600万保底', price: 20, unit: '单', tag: '常规', desc: '稳定高效护航，保底600万。' },
+          { id: 'e4', name: '正常单 · 800万保底', price: 30, unit: '单', tag: '热销', desc: '高性价比护航，保底800万。' },
+          { id: 'e5', name: '正常单 · 1000万保底', price: 40, unit: '单', tag: '热销', desc: '千万级护航体验，保底1000万。' },
+          { id: 'e6', name: '三幻神3出2（加保底1680万）', price: 288, unit: '单', tag: '周末限定', desc: '加保底1680万！只有在周六日绝密巴克什开放时才有。' },
+          { id: 'e7', name: '出锅单 · 保底1000万', price: 38, unit: '单', tag: '出锅', desc: '保底1000万出锅护航单。' },
+          { id: 'e8', name: '出锅单 · 不出不结单', price: 58, unit: '单', tag: '必出', desc: '强力出锅单，不出不结单。' },
+          { id: 'e9', name: '出卡单 · 蓝卡', price: 10, unit: '单', tag: '出卡', desc: '指定蓝卡出卡单。' },
+          { id: 'e10', name: '出卡单 · 紫卡', price: 20, unit: '单', tag: '出卡', desc: '指定紫卡出卡单。' },
+          { id: 'e11', name: '出卡单 · 金卡（保底688万）', price: 40, unit: '单', tag: '金卡', desc: '金卡保底688万，高效摸卡护航。' },
+          { id: 'e12', name: '出卡单 · 红卡（保底788万）', price: 50, unit: '单', tag: '红卡', desc: '红卡保底788万，顶级红卡护航。' }
+        ]
+      },
+      {
+        id: 'clear',
+        name: '航天清图与特色',
+        subtitle: '专业 / 安全 / 高效率 · 不清图就一直打',
+        items: [
+          { id: 'c1', name: '航天清图【机密】保底1088w', price: 88, unit: '单', tag: '不清图一直打', desc: '保底1088w，不清图就一直打，默认不包卡（结单包卡可选+RM10）。' },
+          { id: 'c2', name: '航天清图【绝密】保底2088w', price: 178, unit: '单', tag: '不清图一直打', desc: '保底2088w，不清图就一直打，默认不包卡（结单包卡可选+RM10）。' },
+          { id: 'c3', name: '自力更生单【机密】保底888w', price: 68, unit: '单', tag: '人头增减', desc: '保底888w；老板每击杀1个人头加50w保底，打手杀1个人减25w保底。' },
+          { id: 'c4', name: '自力更生单【绝密】保底1388w', price: 118, unit: '单', tag: '人头增减', desc: '保底1388w；老板每击杀1个人头加50w保底，打手杀1个人减25w保底。' },
+          { id: 'c5', name: '币号燃尽单 · 50m币号', price: 88, unit: '单', tag: '双护魔王', desc: '双护且是魔王打手！打手买卡需经老板同意，老板可要求带枪/子弹/头甲等。' },
+          { id: 'c6', name: '币号燃尽单 · 100m币号', price: 128, unit: '单', tag: '双护魔王', desc: '双护且是魔王打手！打手买卡需经老板同意，老板可要求带枪/子弹/头甲等。' },
+          { id: 'c7', name: '航天基地我称王', price: 148, unit: '单', tag: '保底无上限', desc: '打手一共需要清图并成功撤离3把，保底无上限！' },
+          { id: 'c8', name: '好运连连（初始1088w保底）', price: 118, unit: '单', tag: '摸金叠加', desc: '1088w保底，每出1金+20w，每出1卡+50w，小红+50w，大红(100w以上)+100w。' }
+        ]
+      },
+      {
+        id: 'fun',
+        name: '趣味玩法单',
+        subtitle: '节目效果拉满 · 刺激加保底玩法',
+        items: [
+          { id: 'f1', name: '嘉豪【机密】初始保底1080w', price: 98, unit: '单', tag: '推荐', desc: '打手灭了一队后必须说出嘉豪台词，否则保底加50w；干员不选威龙加50万。' },
+          { id: 'f2', name: '牛角洲行动【机密】1588w保底', price: 138, unit: '单', tag: '推荐', desc: '1588w保底，老板每开出一个牛角加100w保底。' },
+          { id: 'f3', name: '小天才【绝密】', price: 158, unit: '单', tag: '绝密', desc: '打手一局合计杀10个人头（无上限），如打手一把就结则赠送保底3888w！' },
+          { id: 'f4', name: '幸运轮盘【机密】1088w保底', price: 100, unit: '单', tag: '猜点位', desc: '1088w保底，老板开局前猜出生点，每猜对一次+60w保底。' },
+          { id: 'f5', name: '多红单【机密】14格红', price: 68, unit: '单', tag: '不出不结', desc: '无保底，不出不结单，累计带出机密14格红（油不算在内）。' },
+          { id: 'f6', name: '多红单【绝密】24格红', price: 128, unit: '单', tag: '不出不结', desc: '无保底，不出不结单，累计带出绝密24格红（油不算在内）。' }
+        ]
+      },
+      {
+        id: 'play',
+        name: '娱乐陪玩',
+        subtitle: '国际服手游 · 纯娱乐语音陪 · 不包撤离不包保底',
+        items: [
+          { id: 'p1', name: '首单体验 · 半小时', price: 12, unit: '半小时', tag: '新客推荐', desc: '第一次来？先试半小时！全程开麦、报点清晰、绝不压力。' },
+          { id: 'p2', name: '机密包时', price: 25, unit: '小时', tag: '热门', desc: '机密地图纯娱乐语音陪玩（结账可选 1陪二+RM2 / 甜蜜单+RM10）。' },
+          { id: 'p3', name: '绝密包时', price: 35, unit: '小时', tag: '热门', desc: '绝密地图纯娱乐语音陪玩（结账可选 1陪二+RM2 / 甜蜜单+RM10）。' },
+          { id: 'p4', name: '机密两连 · 2小时', price: 47, unit: '2小时', tag: '特惠', desc: '机密地图连玩两小时，快乐摸金情绪拉满。' },
+          { id: 'p5', name: '整活娱乐局', price: 15, unit: '局', tag: '趣味', desc: '整活为主，开心就好，听话配合绝不压力。' },
+          { id: 'p6', name: '萌新带路单', price: 22, unit: '小时', tag: '新手友好', desc: '耐心带新手认路熟悉地图与撤离点机制。' },
+          { id: 'p7', name: '奇葩武器局', price: 18, unit: '局', tag: '趣味', desc: '使用奇葩武器欢乐打一局。' }
+        ]
+      }
+    ];
+
+    // ==================== 状态与默认配置 ====================
+    const ADMIN_PWD = '3977club';
+    let currentCat = 'escort';
+    let cart = []; // { id, name, price, qty }
+    let selectedAddons = [];
+    let orders = [];
+    let adminUnlocked = false;
+
+    let settings = JSON.parse(localStorage.getItem('club3977_settings') || 'null') || {
+      runnerRate: 80,
+      payName: '3977 ESPORTS CLUB (TNG / DuitNow)',
+      qrUrl: '',
+      firebaseUrl: ''
+    };
+
+    // ==================== 初始化页面 ====================
+    function init() {
+      renderSidebar();
+      renderMenu();
+      updateCartUI();
+      document.getElementById('runnerNameInput').value = localStorage.getItem('club3977_runner') || '';
+      document.getElementById('cfgRunnerRate').value = settings.runnerRate;
+      document.getElementById('cfgPayName').value = settings.payName;
+      document.getElementById('cfgQrUrl').value = settings.qrUrl;
+      document.getElementById('firebaseUrlInput').value = settings.firebaseUrl;
+      document.getElementById('runnerRateLabel').innerText = `打手分成: ${settings.runnerRate}%`;
+
+      updateSyncBadge();
+      loadOrders();
+      // 每 4 秒自动轮询云端最新订单，实现多人实时同步
+      setInterval(() => {
+        if (settings.firebaseUrl) loadOrders(true);
+      }, 4000);
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (settings.firebaseUrl) {
+        dot.classList.add('online');
+        txt.innerText = '已连云端 · 多人实时同步中';
+      } else {
+        dot.classList.remove('online');
+        txt.innerText = '本地模式 · 点此连云端同步';
+      }
+    }
+
+    // ==================== 菜单渲染与购物车 ====================
+    function renderSidebar() {
+      const sb = document.getElementById('catSidebar');
+      sb.innerHTML = MENU_DATA.map(cat => `
+        <div class="cat-item ${cat.id === currentCat ? 'active' : ''}" onclick="selectCategory('${cat.id}')">
+          ${cat.name}
+          <span class="cat-badge">${cat.items.length}项</span>
+        </div>
+      `).join('');
+    }
+
+    function selectCategory(catId) {
+      currentCat = catId;
+      renderSidebar();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const cat = MENU_DATA.find(c => c.id === currentCat);
+      const list = document.getElementById('menuList');
+      list.innerHTML = `
+        <div class="section-header">
+          <h2>${cat.name}</h2>
+          <p>${cat.subtitle}</p>
+        </div>
+        ${cat.items.map(item => `
+          <div class="service-card">
+            <div class="service-top">
+              <div class="service-title">${item.name}</div>
+              <span class="service-tag">${item.tag}</span>
+            </div>
+            <div class="service-desc">${item.desc}</div>
+            <div class="service-bottom">
+              <div class="service-price">RM ${item.price.toFixed(2)} <span>/ ${item.unit}</span></div>
+              <button class="btn-add" onclick="addToCart('${item.id}')">+ 加入点单</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function findItemById(id) {
+      for (const cat of MENU_DATA) {
+        const found = cat.items.find(i => i.id === id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function addToCart(itemId) {
+      const item = findItemById(itemId);
+      if (!item) return;
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      }
+      updateCartUI();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+      renderCheckoutCart();
+    }
+
+    function getCartTotals() {
+      const baseTotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const addonTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      return { baseTotal, addonTotal, finalTotal: baseTotal + addonTotal, count };
+    }
+
+    function updateCartUI() {
+      const { baseTotal, count } = getCartTotals();
+      document.getElementById('cartCount').innerText = count;
+      document.getElementById('cartTotal').innerText = `RM ${baseTotal.toFixed(2)}`;
+    }
+
+    // ==================== 结算与下单 ====================
+    function openCheckoutModal() {
+      if (cart.length === 0) {
+        alert('请先在左侧选择至少一项套餐加入点单！');
+        return;
+      }
+      document.getElementById('displayPayName').innerText = settings.payName;
+      const qrBox = document.getElementById('qrPreviewBox');
+      if (settings.qrUrl && settings.qrUrl.trim()) {
+        document.getElementById('qrPreviewImg').src = settings.qrUrl.trim();
+        qrBox.style.display = 'block';
+      } else {
+        qrBox.style.display = 'none';
+      }
+      renderCheckoutCart();
+      document.getElementById('checkoutModal').classList.add('show');
+    }
+
+    function toggleAddon(el) {
+      el.classList.toggle('selected');
+      const name = el.dataset.name;
+      const price = parseFloat(el.dataset.price);
+      const idx = selectedAddons.findIndex(a => a.name === name);
+      if (idx >= 0) selectedAddons.splice(idx, 1);
+      else selectedAddons.push({ name, price });
+      renderCheckoutCart();
+    }
+
+    function renderCheckoutCart() {
+      const container = document.getElementById('cartItemsContainer');
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:600;">${item.name}</div>
+            <div style="font-size:11px;color:var(--gold);">RM ${(item.price * item.qty).toFixed(2)}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const { finalTotal } = getCartTotals();
+      document.getElementById('modalFinalTotal').innerText = `RM ${finalTotal.toFixed(2)}`;
+    }
+
+    async function submitOrder() {
+      if (cart.length === 0) return;
+      const gameId = document.getElementById('bossGameId').value.trim();
+      const contact = document.getElementById('bossContact').value.trim();
+      const note = document.getElementById('bossNote').value.trim();
+      const payRef = document.getElementById('payRefInput').value.trim();
+
+      if (!gameId) return alert('请填写你的游戏 ID / 昵称！');
+      if (!payRef) return alert('请填写 TNG / DuitNow 付款参考号或转账人姓名，方便管理员核对！');
+
+      const { finalTotal } = getCartTotals();
+      const itemsSummary = cart.map(c => `${c.name} ×${c.qty}`).join(' + ') +
+        (selectedAddons.length ? ` [附加: ${selectedAddons.map(a => a.name).join(', ')}]` : '');
+
+      const newOrder = {
+        id: 'ORD-' + Date.now().toString().slice(-6),
+        createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
+        items: itemsSummary,
+        total: finalTotal,
+        runnerRate: settings.runnerRate,
+        runnerIncome: Number((finalTotal * (settings.runnerRate / 100)).toFixed(2)),
+        gameId,
+        contact: contact || '未留联系方式',
+        note: note || '无特殊备注',
+        payRef,
+        status: 'pending_pay', // pending_pay(待核对收款) -> open(待抢单) -> taken(打手服务中) -> done(已完成)
+        runnerName: ''
+      };
+
+      await saveOrderToStore(newOrder);
+
+      // 重置购物车
+      cart = [];
+      selectedAddons = [];
+      document.querySelectorAll('#addonChips .chip').forEach(c => c.classList.remove('selected'));
+      document.getElementById('payRefInput').value = '';
+      updateCartUI();
+      closeModal('checkoutModal');
+
+      alert('✅ 订单已提交！管理员核对收款后将立即派发给打手接单。');
+      switchRole('orders', document.querySelectorAll('.role-tab')[1]);
+    }
+
+    // ==================== 多人实时同步存储引擎（支持 Firebase 实时库 + 本地回退） ====================
+    function getCleanFirebaseBase() {
+      let url = (settings.firebaseUrl || '').trim();
+      if (!url) return '';
+      if (url.endsWith('/')) url = url.slice(0, -1);
+      return url;
+    }
+
+    async function loadOrders(silent = false) {
+      const fb = getCleanFirebaseBase();
+      if (fb) {
+        try {
+          const res = await fetch(`${fb}/orders.json`);
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            orders = Object.values(data).sort((a, b) => (b.id > a.id ? 1 : -1));
+          } else {
+            orders = [];
+          }
+          localStorage.setItem('club3977_orders', JSON.stringify(orders));
+          renderAllOrders();
+          return;
+        } catch (e) {
+          if (!silent) console.warn('云端同步读取失败，使用本地缓存', e);
+        }
+      }
+      orders = JSON.parse(localStorage.getItem('club3977_orders') || '[]');
+      renderAllOrders();
+    }
+
+    async function saveOrderToStore(orderObj) {
+      const fb = getCleanFirebaseBase();
+      if (fb) {
+        try {
+          await fetch(`${fb}/orders/${orderObj.id}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderObj)
+          });
+          await loadOrders(true);
+          return;
+        } catch (e) {
+          alert('云端同步写入失败，请检查 Firebase 网址或数据库规则是否为公开测试模式！');
+        }
+      }
+      const idx = orders.findIndex(o => o.id === orderObj.id);
+      if (idx >= 0) orders[idx] = orderObj;
+      else orders.unshift(orderObj);
+      localStorage.setItem('club3977_orders', JSON.stringify(orders));
+      renderAllOrders();
+    }
+
+    // ==================== 抢单与状态流转（带并发防撞锁） ====================
+    async function grabOrder(orderId) {
+      const runnerName = document.getElementById('runnerNameInput').value.trim();
+      if (!runnerName) {
+        alert('请先在上方输入你的【打手昵称/ID】再抢单！');
+        document.getElementById('runnerNameInput').focus();
+        return;
+      }
+      localStorage.setItem('club3977_runner', runnerName);
+
+      const fb = getCleanFirebaseBase();
+      if (fb) {
+        // 先实时拉取最新状态，防止多人同时抢同一单
+        const checkRes = await fetch(`${fb}/orders/${orderId}.json`);
+        const latest = await checkRes.json();
+        if (!latest || latest.status !== 'open') {
+          alert('⚠️ 手慢了！该订单已被其他打手抢走或状态已变更。');
+          await loadOrders(true);
+          return;
+        }
+        latest.status = 'taken';
+        latest.runnerName = runnerName;
+        await saveOrderToStore(latest);
+        alert(`🎉 抢单成功！请尽快通过联系方式拉老板开打：${latest.contact}`);
+        return;
+      }
+
+      const target = orders.find(o => o.id === orderId);
+      if (!target || target.status !== 'open') return alert('订单已被抢走！');
+      target.status = 'taken';
+      target.runnerName = runnerName;
+      await saveOrderToStore(target);
+      alert(`🎉 抢单成功！老板游戏ID：${target.gameId}`);
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const target = orders.find(o => o.id === orderId);
+      if (!target) return;
+      target.status = newStatus;
+      await saveOrderToStore(target);
+    }
+
+    // ==================== 渲染各角色订单列表 ====================
+    function getStatusBadge(st) {
+      if (st === 'pending_pay') return '<span class="status-pill st-pending">待核对收款</span>';
+      if (st === 'open') return '<span class="status-pill st-open">待打手抢单</span>';
+      if (st === 'taken') return '<span class="status-pill st-taken">打手护航中</span>';
+      return '<span class="status-pill st-done">已结单完成</span>';
+    }
+
+    function renderAllOrders() {
+      // 1. 老板订单视图
+      const bossBox = document.getElementById('bossOrderList');
+      if (orders.length === 0) {
+        bossBox.innerHTML = '<div class="empty-tip">暂无订单记录，快去【老板点单】选择心仪套餐吧！</div>';
+      } else {
+        bossBox.innerHTML = orders.map(o => `
+          <div class="order-card">
+            <div class="order-head">
+              <span>单号：${o.id} · ${o.createdAt}</span>
+              ${getStatusBadge(o.status)}
+            </div>
+            <div class="order-items-txt">${o.items}</div>
+            <div class="order-meta">
+              老板ID：${o.gameId} ｜ 实付：<strong style="color:var(--gold);">RM ${Number(o.total).toFixed(2)}</strong><br/>
+              备注：${o.note}<br/>
+              ${o.runnerName ? `<span style="color:var(--success);">接单打手：<strong>${o.runnerName}</strong></span>` : '等待派单 / 打手接单中...'}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 2. 打手抢单视图
+      const runnerBox = document.getElementById('runnerOrderList');
+      const runnerVisible = orders.filter(o => o.status === 'open' || o.status === 'taken');
+      if (runnerVisible.length === 0) {
+        runnerBox.innerHTML = '<div class="empty-tip">当前暂无可抢新单，管理员审核收款后会自动出现在这里！</div>';
+      } else {
+        runnerBox.innerHTML = runnerVisible.map(o => `
+          <div class="order-card">
+            <div class="order-head">
+              <span>${o.id} · ${o.createdAt}</span>
+              ${getStatusBadge(o.status)}
+            </div>
+            <div class="order-items-txt">${o.items}</div>
+            <div class="order-meta">
+              老板游戏ID：<strong>${o.gameId}</strong> ｜ 联系：<strong>${o.contact}</strong><br/>
+              备注要求：${o.note}<br/>
+              订单总额：RM ${Number(o.total).toFixed(2)} ｜ <span style="color:var(--gold);font-weight:700;">打手到手：RM ${Number(o.runnerIncome).toFixed(2)} (${o.runnerRate}%)</span>
+            </div>
+            <div class="order-actions">
+              ${o.status === 'open'
+                ? `<button class="btn-sm btn-gold" style="width:100%;padding:9px;" onclick="grabOrder('${o.id}')">⚡ 立即抢单（到手 RM ${Number(o.runnerIncome).toFixed(2)}）</button>`
+                : `<span style="font-size:12px;color:var(--success);">接单打手：${o.runnerName}</span>
+                   <button class="btn-sm btn-green" onclick="updateOrderStatus('${o.id}', 'done')">✅ 确认完成结单</button>`
+              }
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 3. 管理员视图与统计
+      let totalRev = 0;
+      let clubProfit = 0;
+      orders.forEach(o => {
+        if (o.status !== 'pending_pay') {
+          totalRev += Number(o.total);
+          clubProfit += (Number(o.total) - Number(o.runnerIncome));
+        }
+      });
+      document.getElementById('statTotalOrders').innerText = orders.length;
+      document.getElementById('statRevenue').innerText = `RM ${totalRev.toFixed(0)}`;
+      document.getElementById('statClubProfit').innerText = `RM ${clubProfit.toFixed(0)}`;
+
+      const adminBox = document.getElementById('adminOrderList');
+      if (orders.length === 0) {
+        adminBox.innerHTML = '<div class="empty-tip">暂无订单数据</div>';
+      } else {
+        adminBox.innerHTML = orders.map(o => `
+          <div class="order-card">
+            <div class="order-head">
+              <span>${o.id} · ${o.createdAt}</span>
+              ${getStatusBadge(o.status)}
+            </div>
+            <div class="order-items-txt">${o.items}</div>
+            <div class="order-meta">
+              老板：${o.gameId} (${o.contact})<br/>
+              金额：<strong style="color:var(--gold);">RM ${Number(o.total).toFixed(2)}</strong>（打手得 RM ${Number(o.runnerIncome).toFixed(2)}）<br/>
+              付款凭证：<strong style="color:#60a5fa;">${o.payRef}</strong><br/>
+              备注：${o.note} ${o.runnerName ? `｜ 接单打手：${o.runnerName}` : ''}
+            </div>
+            <div class="order-actions">
+              ${o.status === 'pending_pay' ? `<button class="btn-sm btn-green" onclick="updateOrderStatus('${o.id}', 'open')">✔ 确认收款并派单</button>` : ''}
+              ${o.status === 'open' ? `<button class="btn-sm btn-outline" onclick="updateOrderStatus('${o.id}', 'pending_pay')">退回待核对</button>` : ''}
+              ${o.status === 'taken' ? `<button class="btn-sm btn-blue" onclick="updateOrderStatus('${o.id}', 'done')">标记已完成</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== 导航与设置管理 ====================
+    function switchRole(role, btn) {
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.main-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + role).classList.add('active');
+      if (role !== 'boss') loadOrders(true);
+    }
+
+    function saveRunnerName() {
+      localStorage.setItem('club3977_runner', document.getElementById('runnerNameInput').value.trim());
+    }
+
+    function verifyAdmin() {
+      const val = document.getElementById('adminPwdInput').value.trim();
+      if (val === ADMIN_PWD) {
+        adminUnlocked = true;
+        document.getElementById('adminLockBox').style.display = 'none';
+        document.getElementById('adminPanelBox').style.display = 'block';
+        renderAllOrders();
+      } else {
+        alert('❌ 密码错误！请重新输入。');
+      }
+    }
+
+    function saveAdminSettings() {
+      const rate = parseInt(document.getElementById('cfgRunnerRate').value, 10);
+      if (isNaN(rate) || rate < 1 || rate > 100) return alert('分成比例请填写 1 到 100 之间的数字！');
+      settings.runnerRate = rate;
+      settings.payName = document.getElementById('cfgPayName').value.trim() || '3977 ESPORTS CLUB';
+      settings.qrUrl = document.getElementById('cfgQrUrl').value.trim();
+      localStorage.setItem('club3977_settings', JSON.stringify(settings));
+      document.getElementById('runnerRateLabel').innerText = `打手分成: ${settings.runnerRate}%`;
+      alert('✅ 配置已保存！');
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloudModal').classList.add('show');
+    }
+
+    function saveCloudConfig() {
+      settings.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
+      localStorage.setItem('club3977_settings', JSON.stringify(settings));
+      updateSyncBadge();
+      closeModal('cloudModal');
+      loadOrders();
+      alert(settings.firebaseUrl ? '✅ 已保存云端地址，系统已切换为多人实时同步模式！' : '已切换为本地单机模式。');
+    }
+
+    function clearDemoOrders() {
+      if (!confirm('确定清空本地缓存的测试订单吗？')) return;
+      localStorage.removeItem('club3977_orders');
+      loadOrders();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    init();
+  </script>
+</body>
+</html>
