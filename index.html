@@ -614,7 +614,92 @@
   </style>
 </head>
 <body>
+<a href="https://wa.me" target="_blank" style="position:fixed;right:16px;bottom:85px;z-index:9998;background:#10b981;color:#fff;padding:11px 16px;border-radius:50px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 6px 20px rgba(16,185,129,0.45);display:flex;align-items:center;gap:6px;">
+  💬 WhatsApp客服 (0183615667)
+</a>
 
+<div id="authGateModal" style="position:fixed;inset:0;background:rgba(12,13,16,0.97);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
+  <div style="background:#15171c;border:1px solid #262a33;border-radius:16px;width:100%;max-width:400px;padding:22px 18px;color:#f3f4f6;margin:auto;">
+    <div style="text-align:center;margin-bottom:16px;">
+      <h2 style="font-size:20px;color:#f5b942;margin-bottom:4px;">3977 电竞俱乐部</h2>
+      <p style="font-size:12px;color:#9ca3af;">请先登录或注册账号后进入系统</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <button type="button" id="btnShowLogin" onclick="switchGateTab('login')" style="padding:9px;border-radius:8px;border:none;background:#f5b942;color:#111;font-weight:700;cursor:pointer;">账号登录</button>
+      <button type="button" id="btnShowReg" onclick="switchGateTab('reg')" style="padding:9px;border-radius:8px;border:1px solid #262a33;background:#1e2128;color:#9ca3af;font-weight:700;cursor:pointer;">注册新账号</button>
+    </div>
+
+    <div id="gateLoginBox">
+      <div class="form-group">
+        <label>登录账号</label>
+        <input type="text" id="gateLoginUser" class="form-control" placeholder="请输入账号" />
+      </div>
+      <div class="form-group">
+        <label>登录密码</label>
+        <input type="password" id="gateLoginPwd" class="form-control" placeholder="请输入密码" />
+      </div>
+      <button type="button" onclick="submitGateLogin()" style="width:100%;padding:11px;border-radius:9px;border:none;background:#f5b942;color:#111;font-weight:800;font-size:14px;cursor:pointer;">立即登录</button>
+    </div>
+
+    <div id="gateRegBox" style="display:none;">
+      <div class="form-group">
+        <label>注册身份</label>
+        <select id="gateRegRole" class="form-control" onchange="toggleRunnerClubField()">
+          <option value="boss">👑 我是老板（点单）</option>
+          <option value="runner">🎮 我是打手（需审核）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>设置登录账号（英文或数字）*</label>
+        <input type="text" id="gateRegUser" class="form-control" placeholder="例如: player88" />
+      </div>
+      <div class="form-group">
+        <label>设置登录密码 *</label>
+        <input type="password" id="gateRegPwd" class="form-control" placeholder="请设置密码" />
+      </div>
+      <div class="form-group" id="gateClubNameWrap" style="display:none;">
+        <label>俱乐部内名字 / 花名 *</label>
+        <input type="text" id="gateRegClubName" class="form-control" placeholder="填写你在3977俱乐部的群名片/花名" />
+      </div>
+      <div class="form-group">
+        <label>游戏角色 ID *</label>
+        <input type="text" id="gateRegGameId" class="form-control" placeholder="请输入游戏内角色ID" />
+      </div>
+      <div class="form-group">
+        <label>WhatsApp 联系号码 *</label>
+        <input type="text" id="gateRegWa" class="form-control" placeholder="例如: 0183615667" />
+      </div>
+      <button type="button" onclick="submitGateReg()" style="width:100%;padding:11px;border-radius:9px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">提交注册</button>
+    </div>
+
+    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #262a33;text-align:center;font-size:12px;color:#9ca3af;">
+      <span onclick="openRunnerAuditPanel()" style="color:#f5b942;cursor:pointer;text-decoration:underline;">管理员审核打手账号入口</span>
+    </div>
+  </div>
+</div>
+
+<div id="runnerWaitAuditModal" style="display:none;position:fixed;inset:0;background:rgba(12,13,16,0.97);z-index:9550;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#15171c;border:1px solid #f5b942;border-radius:16px;width:100%;max-width:380px;padding:22px;text-align:center;color:#f3f4f6;">
+    <h3 style="color:#f5b942;margin-bottom:10px;">⏳ 打手账号审核中</h3>
+    <p style="font-size:13px;color:#9ca3af;line-height:1.6;margin-bottom:16px;">
+      你的打手资料（俱乐部名字：<b id="waitAuditClubName" style="color:#fff;"></b>）已提交至云端，需等待管理员审核通过后才可进入抢单。
+    </p>
+    <a href="https://wa.me" target="_blank" style="display:block;width:100%;padding:10px;background:#10b981;color:#fff;border-radius:9px;font-weight:700;text-decoration:none;margin-bottom:10px;">联系 WhatsApp 客服催审 (0183615667)</a>
+    <button type="button" onclick="checkGateUserSession()" style="width:100%;padding:9px;background:#1e2128;color:#f3f4f6;border:1px solid #262a33;border-radius:9px;cursor:pointer;margin-bottom:8px;">刷新审核状态</button>
+    <button type="button" onclick="gateLogout()" style="width:100%;padding:8px;background:transparent;color:#9ca3af;border:none;font-size:12px;cursor:pointer;">退出登录</button>
+  </div>
+</div>
+
+<div id="adminAuditModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9600;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#15171c;border:1px solid #262a33;border-radius:14px;width:100%;max-width:440px;padding:18px;max-height:85vh;overflow-y:auto;color:#f3f4f6;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:16px;color:#f5b942;">🎮 打手注册审核列表</h3>
+      <button type="button" onclick="document.getElementById('adminAuditModal').style.display='none'" style="background:none;border:none;color:#9ca3af;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div id="adminAuditListBody" style="font-size:13px;">加载中...</div>
+  </div>
+</div>
   <!-- 顶部栏 -->
   <header>
     <div class="brand">
@@ -758,13 +843,12 @@
 
       <div id="cartItemsContainer" style="margin-bottom:12px;"></div>
 
-      <div class="form-group">
-        <label>可选加价服务（可多选）</label>
-        <div class="addon-chips" id="addonChips">
-          <div class="chip" data-name="包卡服务 (+RM10)" data-price="10" onclick="toggleAddon(this)">包卡服务 +RM10</div>
-          <div class="chip" data-name="甜蜜单 (+RM10)" data-price="10" onclick="toggleAddon(this)">甜蜜单 +RM10</div>
-          <div class="chip" data-name="1陪二 (+RM2)" data-price="2" onclick="toggleAddon(this)">1陪二 +RM2</div>
-        </div>
+      <div class="form-group" id="playAddonGroup">
+          <label>娱乐陪玩可选加价服务 (可多选)</label>
+          <div class="addon-chips" id="addonChips">
+            <div class="chip" data-name="甜蜜单 (+RM10)" data-price="10" onclick="toggleAddon(this)">甜蜜单 (+RM10)</div>
+            <div class="chip" data-name="1陪二 (+RM2)" data-price="2" onclick="toggleAddon(this)">1陪二 (+RM2)</div>
+          </div>
       </div>
 
       <div class="form-group">
@@ -1021,6 +1105,15 @@
         alert('请先在左侧选择至少一项套餐加入点单！');
         return;
       }
+      const hasPlayItem = cart.some(item => String(item.id).startsWith('p'));
+  const addonGroup = document.getElementById('playAddonGroup');
+  if (addonGroup) {
+    addonGroup.style.display = hasPlayItem ? 'block' : 'none';
+    if (!hasPlayItem) {
+      selectedAddons = [];
+      document.querySelectorAll('#addonChips .chip').forEach(c => c.classList.remove('selected'));
+    }
+  }
       document.getElementById('displayPayName').innerText = settings.payName;
       const qrBox = document.getElementById('qrPreviewBox');
       if (settings.qrUrl && settings.qrUrl.trim()) {
@@ -1359,6 +1452,161 @@
     }
 
     init();
+    let gateUser = JSON.parse(localStorage.getItem('club3977_gate_user') || 'null');
+
+function switchGateTab(t) {
+  const isLogin = t === 'login';
+  document.getElementById('gateLoginBox').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('gateRegBox').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('btnShowLogin').style.background = isLogin ? '#f5b942' : '#1e2128';
+  document.getElementById('btnShowLogin').style.color = isLogin ? '#111' : '#9ca3af';
+  document.getElementById('btnShowReg').style.background = !isLogin ? '#f5b942' : '#1e2128';
+  document.getElementById('btnShowReg').style.color = !isLogin ? '#111' : '#9ca3af';
+}
+
+function toggleRunnerClubField() {
+  const role = document.getElementById('gateRegRole').value;
+  document.getElementById('gateClubNameWrap').style.display = role === 'runner' ? 'block' : 'none';
+}
+
+function getGateCloudBase() {
+  return (settings.firebaseUrl || 'https://firebasedatabase.app').replace(/\/+$/, '');
+}
+
+async function submitGateReg() {
+  const role = document.getElementById('gateRegRole').value;
+  const user = document.getElementById('gateRegUser').value.trim().toLowerCase();
+  const pwd = document.getElementById('gateRegPwd').value.trim();
+  const clubName = document.getElementById('gateRegClubName').value.trim();
+  const gameId = document.getElementById('gateRegGameId').value.trim();
+  const wa = document.getElementById('gateRegWa').value.trim();
+
+  if (!user || !pwd || !gameId || !wa) return alert('请填写所有带 * 号的必填项！');
+  if (role === 'runner' && !clubName) return alert('打手注册必须填写「俱乐部内名字 / 花名」！');
+
+  const base = getGateCloudBase();
+  const checkRes = await fetch(`${base}/club_users/${user}.json`);
+  const exist = await checkRes.json();
+  if (exist) return alert('该账号已被注册，请换一个账号名！');
+
+  const userData = {
+    user, pwd, role,
+    clubName: role === 'runner' ? clubName : '',
+    gameId, wa,
+    status: role === 'boss' ? 'approved' : 'pending',
+    createdAt: new Date().toLocaleString()
+  };
+
+  await fetch(`${base}/club_users/${user}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(userData)
+  });
+
+  gateUser = userData;
+  localStorage.setItem('club3977_gate_user', JSON.stringify(gateUser));
+  alert(role === 'runner' ? '注册成功！请等待管理员审核通过，可点击下方按钮联系 WhatsApp 客服。' : '注册成功，欢迎进入 3977 电竞俱乐部！');
+  checkGateUserSession();
+}
+
+async function submitGateLogin() {
+  const user = document.getElementById('gateLoginUser').value.trim().toLowerCase();
+  const pwd = document.getElementById('gateLoginPwd').value.trim();
+  if (!user || !pwd) return alert('请输入账号和密码！');
+
+  const base = getGateCloudBase();
+  const res = await fetch(`${base}/club_users/${user}.json`);
+  const data = await res.json();
+  if (!data || data.pwd !== pwd) return alert('账号不存在或密码错误！');
+
+  gateUser = data;
+  localStorage.setItem('club3977_gate_user', JSON.stringify(gateUser));
+  checkGateUserSession();
+}
+
+function gateLogout() {
+  gateUser = null;
+  localStorage.removeItem('club3977_gate_user');
+  checkGateUserSession();
+}
+
+async function checkGateUserSession() {
+  const authModal = document.getElementById('authGateModal');
+  const waitModal = document.getElementById('runnerWaitAuditModal');
+  if (!gateUser) {
+    authModal.style.display = 'flex';
+    waitModal.style.display = 'none';
+    return;
+  }
+  try {
+    const res = await fetch(`${getGateCloudBase()}/club_users/${gateUser.user}.json`);
+    const latest = await res.json();
+    if (latest) {
+      gateUser = latest;
+      localStorage.setItem('club3977_gate_user', JSON.stringify(gateUser));
+    }
+  } catch (e) {}
+
+  if (gateUser.role === 'runner' && gateUser.status !== 'approved') {
+    authModal.style.display = 'none';
+    waitModal.style.display = 'flex';
+    document.getElementById('waitAuditClubName').innerText = gateUser.clubName || gateUser.user;
+  } else {
+    authModal.style.display = 'none';
+    waitModal.style.display = 'none';
+    if (document.getElementById('bossGameId') && !document.getElementById('bossGameId').value) {
+      document.getElementById('bossGameId').value = gateUser.gameId || '';
+    }
+    if (document.getElementById('bossContact') && !document.getElementById('bossContact').value) {
+      document.getElementById('bossContact').value = gateUser.wa || '';
+    }
+  }
+}
+
+async function openRunnerAuditPanel() {
+  const pwd = prompt('请输入管理员密码 (默认 3977club)：');
+  if (pwd !== ADMIN_PWD) return alert('密码错误！');
+  document.getElementById('adminAuditModal').style.display = 'flex';
+  const body = document.getElementById('adminAuditListBody');
+  body.innerHTML = '正在读取云端打手列表...';
+  const res = await fetch(`${getGateCloudBase()}/club_users.json`);
+  const users = await res.json() || {};
+  const runners = Object.values(users).filter(u => u.role === 'runner');
+  if (!runners.length) {
+    body.innerHTML = '<p style="color:#9ca3af;text-align:center;padding:20px;">暂无打手注册记录</p>';
+    return;
+  }
+  body.innerHTML = runners.map(r => `
+    <div style="background:#1e2128;border:1px solid #262a33;border-radius:10px;padding:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <b style="color:#f5b942;">俱乐部花名：${r.clubName || r.user}</b>
+        <span style="color:${r.status==='approved'?'#10b981':'#f59e0b'};font-weight:700;">${r.status==='approved'?'已通过':'待审核'}</span>
+      </div>
+      <div style="color:#9ca3af;line-height:1.6;">账号：${r.user} ｜ 游戏ID：${r.gameId}<br/>WhatsApp：${r.wa}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;">
+        ${r.status!=='approved'?`<button type="button" onclick="setRunnerApprove('${r.user}','approved')" style="background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:700;cursor:pointer;">通过审核</button>`:''}
+        ${r.status==='approved'?`<button type="button" onclick="setRunnerApprove('${r.user}','pending')" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:700;cursor:pointer;">取消权限</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function setRunnerApprove(user, status) {
+  const base = getGateCloudBase();
+  const res = await fetch(`${base}/club_users/${user}.json`);
+  const data = await res.json();
+  if (data) {
+    data.status = status;
+    await fetch(`${base}/club_users/${user}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    openRunnerAuditPanel();
+  }
+}
+
+checkGateUserSession();
   </script>
 </body>
 </html>
